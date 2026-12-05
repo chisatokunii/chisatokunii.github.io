@@ -896,3 +896,26 @@ body {
         bottom: -35px;
     }
 }
+
+/* キーボードで選んだリンクを分かるようにする */
+.link-item:focus-visible {
+    outline: 3px solid rgba(255, 255, 255, 0.95);
+    outline-offset: 3px;
+    border-color: rgba(200, 170, 255, 1);
+}
+
+/* OS の「視差効果を減らす」「アニメーションを減らす」設定では、動きを止める */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .link-item:hover {
+        transform: none;
+    }
+}

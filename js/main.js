@@ -6,7 +6,13 @@
 //   このファイルを読み込めなかったときは、最初からリンクが表示される。
 // - 画像の読み込みを待つのは最大 LOAD_WAIT_MAX ミリ秒。過ぎたら演出を始める。
 // - JS が途中で止まっても、CSS のタイマー(css/style.css の「保険」)で 15 秒後にローディング画面が消える。
-document.documentElement.classList.add('js');
+//
+// OS で「動きを減らす」設定にしている人には、ローディングの演出を出さない("js" クラスを付けない)。
+const reduceMotion = !!(window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (!reduceMotion) {
+    document.documentElement.classList.add('js');
+}
 
 (function () {
     'use strict';
@@ -75,9 +81,14 @@ document.documentElement.classList.add('js');
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        createStars(document.getElementById('starsContainer'), 200);
+
+        if (reduceMotion) {
+            return;
+        }
+
         createStars(document.getElementById('loaderBackground'), 100);
         createStars(document.getElementById('windowStars'), 20);
-        createStars(document.getElementById('starsContainer'), 200);
 
         // 画像の読み込みが終わるか、LOAD_WAIT_MAX が過ぎたら、演出を始める(1回だけ)
         let started = false;
