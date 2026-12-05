@@ -919,3 +919,11 @@ body {
         transform: none;
     }
 }
+
+/* アイコンの定義(index.html の先頭)は画面に出さない */
+.icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
