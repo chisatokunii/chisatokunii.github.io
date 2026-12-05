@@ -4,201 +4,926 @@
     box-sizing: border-box;
 }
 
-body {
-    background: linear-gradient(135deg, #1a1a2e, #16213e);
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-family: Arial, sans-serif;
-}
-
-.container {
+/* Loading Animation Styles */
+/* ローディング画面は JS が動いたとき(<html> に js クラスがあるとき)だけ出す */
+.loader-container {
+    position: fixed;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
-    display: flex;
+    background: transparent;
+    display: none;
     justify-content: center;
     align-items: center;
+    z-index: 9999;
 }
 
-.loader {
+/* Loading screen background - same as main content */
+.loader-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgb(76, 105, 165) 0%, rgb(41, 61, 99) 50%, rgb(93, 105, 120) 100%);
+    overflow: hidden;
+    z-index: -1;
+}
+
+.loading-container {
     position: relative;
     width: 300px;
     height: 400px;
-    border: 8px solid #8b7355;
-    border-radius: 10px;
-    overflow: hidden;
-    background: linear-gradient(180deg, #2c3e50 0%, #34495e 50%, #2c3e50 100%);
+    perspective: 1000px;
 }
 
-.night-sky {
+.window-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    animation: frameFloat 4s ease-in-out infinite;
+    border: 4px solid rgba(255, 255, 255, 0.15);
+}
+
+.curtains {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background: radial-gradient(ellipse at center, #34495e 0%, #2c3e50 50%, #1a252f 100%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.curtain-left, .curtain-right {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(145deg, 
+        rgba(255, 182, 193, 0.9) 0%,
+        rgba(255, 160, 180, 0.95) 30%,
+        rgba(255, 140, 170, 1) 60%,
+        rgba(240, 120, 150, 1) 100%);
+    filter: blur(0.5px);
+    border-radius: 0 0 20px 20px;
+    box-shadow: inset 0 -5px 15px rgba(200, 100, 130, 0.3);
+}
+
+.curtain-left {
+    left: 0;
+    border-radius: 0 0 20px 0;
+    animation: curtainSway 6s ease-in-out infinite;
+    transform-origin: top left;
+}
+
+.curtain-right {
+    right: 0;
+    border-radius: 0 0 0 20px;
+    animation: curtainSway 6s ease-in-out infinite reverse;
+    transform-origin: top right;
+}
+
+.window-content {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    right: 15px;
+    bottom: 15px;
+    background: linear-gradient(135deg, 
+        rgb(76, 105, 165) 0%,
+        rgb(41, 61, 99) 50%,
+        rgb(93, 105, 120) 100%);
+    border-radius: 4px;
     overflow: hidden;
+    z-index: 1;
+}
+
+.night-sky {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: transparent;
 }
 
 .moon {
     position: absolute;
     top: 20%;
     right: 25%;
-    width: 40px;
-    height: 40px;
-    background: #f1c40f;
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, #f4f4a1 0%, #fff59d 100%);
     border-radius: 50%;
-    box-shadow: 0 0 20px rgba(241, 196, 15, 0.4);
-    animation: moonGlow 3s ease-in-out infinite alternate;
+    box-shadow: 0 0 15px rgba(255, 245, 157, 0.4);
+    animation: moonGlow 4s ease-in-out infinite;
+    overflow: hidden;
+}
+
+.moon::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    right: -18px;
+    width: 34px;
+    height: 34px;
+    background: rgb(41, 61, 99);
+    border-radius: 50%;
+}
+
+.loading-text {
+    position: absolute;
+    bottom: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, rgba(200, 170, 255, 0.9), rgba(230, 130, 200, 0.9));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: 18px;
+    font-weight: 300;
+    letter-spacing: 2px;
+    animation: textPulse 2s ease-in-out infinite;
+}
+
+.loading-dots {
+    display: inline-block;
+    animation: dotsAnimation 1.5s linear infinite;
+}
+
+@keyframes frameFloat {
+    0%, 100% { transform: translateY(0px) rotateX(0deg); }
+    50% { transform: translateY(-10px) rotateX(2deg); }
+}
+
+@keyframes curtainSway {
+    0%, 100% { transform: skewX(0deg) scaleX(1); }
+    25% { transform: skewX(1deg) scaleX(0.98); }
+    75% { transform: skewX(-1deg) scaleX(1.02); }
+}
+
+@keyframes curtainPreOpen {
+    0% { transform: translateX(0); }
+    30% { transform: translateX(-15%); }
+    60% { transform: translateX(-10%); }
+    100% { transform: translateX(-12%); }
+}
+
+@keyframes curtainPreOpenRight {
+    0% { transform: translateX(0); }
+    30% { transform: translateX(15%); }
+    60% { transform: translateX(10%); }
+    100% { transform: translateX(12%); }
+}
+
+@keyframes curtainOpen {
+    0% { transform: translateX(-12%); }
+    100% { transform: translateX(-100%); }
+}
+
+@keyframes curtainOpenRight {
+    0% { transform: translateX(12%); }
+    100% { transform: translateX(100%); }
 }
 
 @keyframes moonGlow {
-    0% {
-        box-shadow: 0 0 20px rgba(241, 196, 15, 0.4);
-        transform: scale(1);
-    }
-    100% {
-        box-shadow: 0 0 30px rgba(241, 196, 15, 0.8);
-        transform: scale(1.05);
-    }
+    0%, 100% { box-shadow: 0 0 15px rgba(255, 245, 157, 0.4); }
+    50% { box-shadow: 0 0 25px rgba(255, 245, 157, 0.6); }
 }
 
-.stars {
-    position: absolute;
-    width: 100%;
-    height: 100%;
+@keyframes textPulse {
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
 }
 
-.stars::before,
-.stars::after {
-    content: '';
-    position: absolute;
-    width: 2px;
-    height: 2px;
-    background: white;
-    border-radius: 50%;
-    animation: twinkle 2s infinite;
+@keyframes dotsAnimation {
+    0% { content: ""; }
+    25% { content: "."; }
+    50% { content: ".."; }
+    75% { content: "..."; }
+    100% { content: ""; }
 }
 
-.stars::before {
-    top: 30%;
-    left: 20%;
-    animation-delay: 0s;
+.loading-dots::after {
+    content: "";
+    animation: dotsAnimation 1.5s linear infinite;
 }
 
-.stars::after {
-    top: 60%;
-    left: 70%;
-    animation-delay: 1s;
+.fade-out {
+    animation: fadeOut 1s forwards;
 }
 
-@keyframes twinkle {
-    0%, 100% {
-        opacity: 0.3;
-        transform: scale(1);
-    }
-    50% {
-        opacity: 1;
-        transform: scale(1.5);
-    }
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; visibility: hidden; }
 }
 
-.curtain {
-    position: absolute;
-    top: 0;
-    width: 50%;
-    height: 100%;
-    background: linear-gradient(
-        45deg,
-        #ff6b9d 0%,
-        #ff8a9b 25%,
-        #ffaaa5 50%,
-        #ffc3a0 75%,
-        #ff6b9d 100%
-    );
-    background-size: 20px 20px;
-    filter: blur(1px);
-    opacity: 0.9;
-    z-index: 10;
+/*
+ * ローディング中の表示と、JS が動かないときの保険
+ * - 中身は隠さず、ローディング画面(画面全体を覆う)を上にかぶせるだけにしている
+ * - JS がない・読み込めない: js クラスが付かないので、ローディング画面は出ず、中身がすぐ見える
+ * - JS が途中で止まった: 15 秒後に CSS だけでローディング画面を消す
+ * - ふだん: JS が演出の最後に is-loaded クラスを付けて消す
+ */
+.js .loader-container {
+    display: flex;
+    animation: failsafeHide 0s linear 15s forwards;
 }
 
-.curtain::before {
-    content: '';
-    position: absolute;
+.js .loader-container.fade-out {
+    animation: fadeOut 1s forwards;
+}
+
+.js.is-loaded .loader-container {
+    display: none;
+}
+
+@keyframes failsafeHide {
+    to { opacity: 0; visibility: hidden; }
+}
+
+/* 幕の開き方(JS が .curtains にクラスを付ける) */
+.curtains.is-pre-open .curtain-left {
+    animation: curtainPreOpen 1.2s forwards;
+}
+
+.curtains.is-pre-open .curtain-right {
+    animation: curtainPreOpenRight 1.2s forwards;
+}
+
+.curtains.is-open .curtain-left {
+    animation: curtainOpen 1.5s forwards;
+}
+
+.curtains.is-open .curtain-right {
+    animation: curtainOpenRight 1.5s forwards;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background: transparent;
+    min-height: 100vh;
+    padding: 10px;
+    padding-top: 5px;
+    overflow-x: hidden;
+    position: relative;
+    margin: 0;
+}
+
+/* Night Sky Background */
+.stars-container {
+    position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="watercolor" patternUnits="userSpaceOnUse" width="100" height="100"><circle cx="20" cy="20" r="15" fill="%23ff9eaa" opacity="0.3"/><circle cx="80" cy="40" r="20" fill="%23ff7ba7" opacity="0.2"/><circle cx="50" cy="70" r="18" fill="%23ffb3c6" opacity="0.25"/></pattern></defs><rect width="100" height="100" fill="url(%23watercolor)"/></svg>') repeat;
-    mix-blend-mode: multiply;
-}
-
-.curtain.left {
-    left: 0;
-    animation: curtainLeft 4s ease-in-out infinite;
-    transform-origin: left center;
-}
-
-.curtain.right {
-    right: 0;
-    animation: curtainRight 4s ease-in-out infinite;
-    transform-origin: right center;
-}
-
-@keyframes curtainLeft {
-    0%, 20% {
-        transform: translateX(0) scaleX(1);
-    }
-    40%, 60% {
-        transform: translateX(-10px) scaleX(0.95);
-    }
-    80%, 100% {
-        transform: translateX(0) scaleX(1);
-    }
-}
-
-@keyframes curtainRight {
-    0%, 20% {
-        transform: translateX(0) scaleX(1);
-    }
-    40%, 60% {
-        transform: translateX(10px) scaleX(0.95);
-    }
-    80%, 100% {
-        transform: translateX(0) scaleX(1);
-    }
-}
-
-/* Add subtle shadows and depth */
-.loader::after {
-    content: '';
-    position: absolute;
-    top: -5px;
-    left: -5px;
-    right: -5px;
-    bottom: -5px;
-    background: linear-gradient(45deg, rgba(0,0,0,0.1), transparent);
-    border-radius: 15px;
+    background: linear-gradient(135deg, rgb(76, 105, 165) 0%, rgb(41, 61, 99) 50%, rgb(93, 105, 120) 100%);
+    overflow: hidden;
+    pointer-events: none;
     z-index: -1;
 }
 
-/* Additional stars for more realism */
-.stars {
-    background: 
-        radial-gradient(2px 2px at 40px 30px, white, transparent),
-        radial-gradient(2px 2px at 120px 80px, white, transparent),
-        radial-gradient(1px 1px at 200px 50px, white, transparent),
-        radial-gradient(1px 1px at 80px 120px, white, transparent),
-        radial-gradient(2px 2px at 180px 20px, white, transparent);
-    animation: sparkle 3s ease-in-out infinite;
+/* Static Stars */
+.static-star {
+    position: absolute;
+    background-color: white;
+    border-radius: 50%;
+    opacity: var(--brightness, 0.8);
+    box-shadow: 0 0 var(--glow, 2px) var(--glow, 2px) rgba(255, 255, 255, 0.5);
+    animation: twinkle var(--twinkle-duration, 4s) ease-in-out infinite;
+    animation-delay: var(--twinkle-delay, 0s);
 }
 
-@keyframes sparkle {
-    0%, 100% {
-        opacity: 0.6;
+@keyframes twinkle {
+    0%, 100% { opacity: var(--brightness, 0.8); }
+    50% { opacity: var(--min-brightness, 0.2); }
+}
+
+.container {
+    max-width: 400px;
+    margin: 0 auto;
+    margin-top: 0;
+    padding-top: 0;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+
+.basket-container {
+    position: relative;
+    width: 100%;
+    margin: 20px 0;
+    margin-top: 10px;
+    left: 0;
+}
+
+.profile-photo-container {
+    position: absolute;
+    top: 3%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    width: min(220px, 35%);
+    height: min(220px, 35%);
+    aspect-ratio: 1 / 1; /* 縦横比を1:1に固定して円形に */
+}
+
+.profile-photo-placeholder {
+    width: min(192px, 85%);
+    height: min(192px, 85%);
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.15);
+    border: min(5px, 0.8vw) solid rgba(200, 170, 255, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: min(72px, 25%);
+    color: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(1px);
+    opacity: 0.85;
+    position: relative;
+    z-index: 1;
+    margin: 0 auto;
+    aspect-ratio: 1 / 1; /* 縦横比を1:1に固定して円形に */
+}
+
+/* プロフィール写真(円形) */
+.profile-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* Decorative elements around the photo */
+.profile-photo-container::before,
+.profile-photo-container::after {
+    content: '';
+    position: absolute;
+    width: 158px; /* 210px × 0.75 = 157.5px */
+    height: 158px; /* 210px × 0.75 = 157.5px */
+    top: 4px; /* 5px × 0.75 = 3.75px, 四捨五入して4px */
+    left: 4px; /* 5px × 0.75 = 3.75px, 四捨五入して4px */
+    border-radius: 50%;
+    z-index: 0;
+    opacity: 0.6;
+    animation: rotate-decoration 12s linear infinite;
+    aspect-ratio: 1 / 1; /* 縦横比を1:1に固定して円形に */
+}
+
+.profile-photo-container::before {
+    background: conic-gradient(
+        transparent 0deg,
+        rgba(255, 192, 203, 0.6) 40deg,
+        transparent 90deg,
+        rgba(200, 170, 255, 0.6) 170deg,
+        transparent 210deg,
+        rgba(255, 192, 203, 0.6) 320deg,
+        transparent 360deg
+    );
+    animation-direction: normal;
+}
+
+.profile-photo-container::after {
+    background: conic-gradient(
+        transparent 0deg,
+        rgba(200, 170, 255, 0.5) 60deg,
+        transparent 150deg,
+        rgba(255, 192, 203, 0.5) 210deg,
+        transparent 270deg,
+        rgba(200, 170, 255, 0.5) 340deg,
+        transparent 360deg
+    );
+    animation-direction: reverse;
+    animation-duration: 15s;
+}
+
+@keyframes rotate-decoration {
+    0% {
+        transform: rotate(0deg);
     }
-    50% {
-        opacity: 1;
+    100% {
+        transform: rotate(360deg);
     }
+}
+
+.background-section {
+    width: 100%;
+    height: auto;
+    display: block;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: -1px; /* Remove gaps between images */
+}
+
+/* First image - only top corners rounded */
+.background-section:first-of-type {
+    border-radius: 20px 20px 0 0;
+}
+
+/* Middle images - no rounded corners */
+.background-section:nth-of-type(2),
+.background-section:nth-of-type(3),
+.background-section:nth-of-type(4) {
+    border-radius: 0;
+}
+
+/* Last image - only bottom corners rounded */
+.background-section:last-of-type {
+    border-radius: 0 0 20px 20px;
+}
+
+/* App Icons section styling */
+.app-icons-container {
+    background-color: white;
+    width: 100%;
+}
+
+.app-icons-image {
+    width: 60%; /* Make the image smaller - 60% */
+    margin: 0 0 0 auto; /* Right align the image */
+    display: block;
+    border-radius: 0; /* Ensure no rounded corners */
+    box-shadow: none; /* Remove shadow for app icons image */
+}
+
+.smaller-app-icons {
+    width: 40%; /* Even smaller for the moved app icons - 40% */
+}
+
+/* Microphone section styling */
+.microphone-container {
+    background-color: white;
+    width: 100%;
+}
+
+.microphone-image {
+    width: 40%; /* Make the image smaller - 40% */
+    margin: 0 0 0 auto; /* Right align the image */
+    display: block;
+    border-radius: 0; /* Ensure no rounded corners */
+    box-shadow: none; /* Remove shadow for microphone image */
+}
+
+.basket-container {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Ensures clean edges */
+}
+
+.intro-text {
+    position: absolute;
+    top: 22%; /* モバイル用の位置 */
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    width: clamp(70%, 75%, 85%);
+    margin-bottom: 0;
+}
+
+.intro-text h1 {
+    background: linear-gradient(90deg, rgba(200, 170, 255, 0.9), rgba(230, 130, 200, 0.9));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 5px;
+    font-size: clamp(20px, 5vw, 28px);
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.intro-text p {
+    background: linear-gradient(90deg, rgba(200, 170, 255, 0.9), rgba(230, 130, 200, 0.9));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 1px;
+    font-size: clamp(12px, 3vw, 16px);
+    font-weight: 700;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+    line-height: 1.2;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.link-container {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(6px, 1.2vh, 10px);
+    width: clamp(70%, 75%, 85%);
+    text-align: left;
+}
+
+.link-item {
+    background: rgba(255, 255, 255, 0.00);
+    padding: min(9px, 1.3vh) min(30px, 5vw);
+    border-radius: 20px;
+    text-decoration: none;
+    color: white;
+    font-weight: 700;
+    font-size: clamp(14px, 2.5vw, 17px);
+    transition: all 0.3s ease;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    text-shadow: 
+        2px 2px 4px rgba(80, 50, 120, 0.8),
+        -1px -1px 2px rgba(100, 70, 150, 0.5),
+        0 0 15px rgba(200, 170, 255, 0.3);
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    backdrop-filter: blur(0px);
+    box-shadow: 
+        0 4px 15px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.link-item .icon-container {
+    width: 40px;
+    height: 40px;
+    margin-right: 16px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(0px);
+    position: relative;
+    overflow: hidden;
+    padding: 8px;
+}
+
+.link-item .icon-container::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    right: -1px;
+    bottom: -1px;
+    background: linear-gradient(45deg, 
+        rgba(200, 170, 255, 0.3) 0%,
+        rgba(255, 192, 203, 0.3) 25%,
+        rgba(200, 170, 255, 0.3) 50%,
+        rgba(255, 192, 203, 0.3) 75%,
+        rgba(200, 170, 255, 0.3) 100%
+    );
+    border-radius: 50%;
+    z-index: -1;
+    animation: iconBorderRotate 3s linear infinite;
+}
+
+@keyframes iconBorderRotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Creating flowing effect with pseudo-element */
+.link-item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -150%;
+    width: 300%;
+    height: 100%;
+    background-image: url('../images/colorful-shapes.webp');
+    background-size: contain;
+    background-position: center;
+    opacity: 0;
+    z-index: -1;
+}
+
+.link-item:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-3px);
+    box-shadow: 
+        0 8px 0px rgba(80, 50, 120, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    text-shadow: 
+        2px 2px 6px rgba(80, 50, 120, 0.9),
+        -1px -1px 3px rgba(100, 70, 150, 0.6),
+        0 0 20px rgba(200, 170, 255, 0.5);
+    border-color: rgba(200, 170, 255, 0.8);
+}
+
+.link-item:hover .icon-container {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
+    border-color: rgba(255, 255, 255, 0.4);
+    transform: scale(1.1);
+}
+
+.link-item:hover .icon-container::before {
+    animation-duration: 1.5s;
+}
+
+.link-item:hover::before {
+    animation: cometFlow 2s ease-in-out forwards;
+}
+
+@keyframes cometFlow {
+    0% {
+        transform: translateX(0%);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.4;
+    }
+    60% {
+        opacity: 0.2;
+    }
+    100% {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+.link-item:nth-child(n) {
+    border-color: rgba(200, 170, 255, 0.9);
+}
+
+.footer {
+    margin-top: 40px;
+    color: white;
+    font-weight: 700;
+    text-shadow: 
+        2px 2px 4px rgba(80, 50, 120, 0.8),
+        -1px -1px 2px rgba(100, 70, 150, 0.5),
+        0 0 15px rgba(200, 170, 255, 0.3);
+    letter-spacing: 0.5px;
+    line-height: 1.5;
+}
+
+.motto-line1, .motto-line2, .motto-line3 {
+    font-size: 17px;
+    margin: 0;
+    color: rgba(200, 170, 255, 0.7);
+    text-shadow: 0px 0px 8px rgba(200, 170, 255, 0.4);
+    position: relative;
+    display: inline-block;
+}
+
+.motto-line1 {
+    animation: light-glow 5s ease-in-out infinite;
+}
+
+.motto-line2 {
+    animation: light-glow 5s ease-in-out infinite 1.7s;
+}
+
+.motto-line3 {
+    animation: light-glow 5s ease-in-out infinite 3.3s;
+}
+
+@keyframes light-glow {
+    0%, 100% { 
+        color: rgba(200, 170, 255, 0.7);
+        text-shadow: 0px 0px 8px rgba(200, 170, 255, 0.4);
+    }
+    50% { 
+        color: rgba(200, 170, 255, 1);
+        text-shadow: 0px 0px 15px rgba(200, 170, 255, 0.8), 0px 0px 25px rgba(200, 170, 255, 0.5);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container {
+        max-width: 95%;
+        padding: 15px;
+    }
+
+    .basket-container {
+        width: 100%;
+        left: 0;
+    }
+
+    .profile-photo-container {
+        width: 180px;
+        height: 180px;
+    }
+
+    .profile-photo-placeholder {
+        width: 150px;
+        height: 150px;
+        font-size: 56px;
+    }
+
+    .intro-text {
+        width: 95%;
+        top: 22%;
+    }
+
+    .intro-text h1 {
+        font-size: 24px;
+    }
+
+    .intro-text p {
+        font-size: 14px;
+        white-space: normal;
+    }
+
+    .link-container {
+        width: 95%;
+        top: 55%;
+    }
+
+    .link-item {
+        padding: 16px 20px;
+        font-size: 16px;
+    }
+
+    .footer {
+        margin-top: 30px;
+    }
+
+    .motto-line1, .motto-line2, .motto-line3 {
+        font-size: 15px;
+        margin: 4px 0;
+    }
+
+    .motto-container {
+        margin-top: 10px;
+        text-align: center;
+    }
+}
+
+/* Simplified responsive design with only 2 breakpoints */
+/* Base styles for desktop/larger screens */
+@media (min-width: 768px) {
+    .container {
+        max-width: 500px;
+        margin-top: 0;
+    }
+
+    .basket-container {
+        margin-top: 15px;
+        width: calc(100% + 20%);
+        left: -10%;
+    }
+
+    .profile-photo-container {
+        width: min(195px, 30%); /* 260px × 0.75 = 195px */
+        height: min(195px, 30%); /* 260px × 0.75 = 195px */
+        top: 6%; /* 3%追加で下げる (もともとは3%) */
+    }
+
+    .profile-photo-placeholder {
+        width: min(165px, 85%); /* 220px × 0.75 = 165px */
+        height: min(165px, 85%); /* 220px × 0.75 = 165px */
+        font-size: min(60px, 30%); /* 80px × 0.75 = 60px */
+    }
+
+    .intro-text {
+        width: 70%;
+        top: 22%; /* さらに3%下げる (もともとは19%) */
+    }
+
+    .intro-text h1 {
+        font-size: min(32px, 5vw);
+        margin-bottom: 5px;
+    }
+
+    .intro-text p {
+        font-size: min(18px, 3vw);
+        margin-bottom: 1px;
+    }
+
+    .link-container {
+        width: 70%;
+        gap: min(12px, 1.5vh);
+        top: 55%;
+    }
+
+    .link-item {
+        padding: min(18.7px, 2.55vh) min(30px, 5vw);
+        font-size: min(19px, 3vw);
+    }
+}
+
+/* Mobile styles */
+@media (max-width: 767px) {
+    .container {
+        max-width: 95%;
+        margin-top: 0;
+        padding: 0;
+    }
+
+    .basket-container {
+        margin-top: 5px;
+        width: 100%;
+        left: 0;
+    }
+
+    .profile-photo-container {
+        width: min(180px, 40%);
+        height: min(180px, 40%);
+        top: 3%;
+        aspect-ratio: 1 / 1; /* 縦横比を1:1に固定して円形に */
+    }
+
+    .profile-photo-placeholder {
+        width: min(160px, 90%);
+        height: min(160px, 90%);
+        font-size: min(60px, 35%);
+        border-width: min(3px, 0.5vw);
+        aspect-ratio: 1 / 1; /* 縦横比を1:1に固定して円形に */
+    }
+
+    .profile-photo-container::before,
+    .profile-photo-container::after {
+        width: min(140px, 90%);
+        height: min(140px, 90%);
+        top: 2px;
+        left: 2px;
+        aspect-ratio: 1 / 1; /* 装飾要素も円形に */
+    }
+
+    .intro-text {
+        width: 90%;
+        top: 22%; /* もう一つのモバイル用スタイル */
+    }
+
+    .intro-text h1 {
+        font-size: min(24px, 6vw);
+        margin-bottom: 6px;
+    }
+
+    .intro-text p {
+        font-size: min(14px, 3.5vw);
+        line-height: 1.2;
+        margin-bottom: 1px;
+    }
+
+    .link-container {
+        width: 85%;
+        top: 55%;
+        gap: min(10px, 1.4vh);
+    }
+
+    .link-item {
+        padding: min(6px, 0.8vh) min(18px, 3vw);
+        font-size: min(14px, 3.5vw);
+        border-width: min(2px, 0.3vw);
+    }
+
+    .link-item .icon-container {
+        width: 30px;
+        height: 30px;
+        margin-right: 12px;
+    }
+
+    .footer {
+        margin-top: 25px;
+    }
+
+    .loading-container {
+        width: min(250px, 85vw);
+        height: min(320px, 80vh);
+    }
+
+    .loading-text {
+        font-size: min(16px, 4vw);
+        bottom: -35px;
+    }
+}
+
+/* キーボードで選んだリンクを分かるようにする */
+.link-item:focus-visible {
+    outline: 3px solid rgba(255, 255, 255, 0.95);
+    outline-offset: 3px;
+    border-color: rgba(200, 170, 255, 1);
+}
+
+/* OS の「視差効果を減らす」「アニメーションを減らす」設定では、動きを止める */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .link-item:hover {
+        transform: none;
+    }
+}
+
+/* アイコンの定義(index.html の先頭)は画面に出さない */
+.icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
 }
