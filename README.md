@@ -48,6 +48,7 @@
 1. `index.html` を開き、`link-container` の中のリンクの一覧を探す
 2. 既存のリンクを1つコピーして、URL と文字を書き換える
    - 外部サイトへのリンクには `target="_blank" rel="noopener noreferrer"` を付ける
+   - `itemprop="sameAs"` は「國井千聖本人のページ」という検索エンジンや AI への目印。本人のプロフィールや SNS、本人についての記事(Wikipedia)のときだけ残し、団体や番組などのリンクでは消す
 3. ブランチを作ってコミットし、GitHub に push して Pull Request を作る。マージすると、数分で公開ページに反映される
 
 ### リンク先が一時的に開けないとき

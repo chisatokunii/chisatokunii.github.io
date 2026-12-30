@@ -60,13 +60,27 @@
     </div>
 
     <!-- Main Content -->
-    <div class="main-content" id="main-content">
+    <div class="main-content" id="main-content" itemscope itemtype="https://schema.org/ProfilePage">
         <div class="stars-container" id="starsContainer">
             <!-- 背景の星は js/main.js が追加する -->
         </div>
         
         <div class="container">
-            <div class="basket-container">
+            <div class="basket-container" itemprop="mainEntity" itemscope itemtype="https://schema.org/Person">
+                <!-- 検索エンジンや AI に向けた紹介(画面には出ない。itemprop の付いたリンクや h1 とあわせて読み取られる) -->
+                <meta itemprop="name" content="國井千聖">
+                <meta itemprop="alternateName" content="くにい ちさと">
+                <meta itemprop="jobTitle" content="ナレーター">
+                <div itemprop="affiliation" itemscope itemtype="https://schema.org/Organization">
+                    <meta itemprop="name" content="株式会社ユニキャスト">
+                </div>
+                <div itemprop="memberOf" itemscope itemtype="https://schema.org/OrganizationRole">
+                    <meta itemprop="roleName" content="代表理事">
+                    <div itemprop="memberOf" itemscope itemtype="https://schema.org/Organization">
+                        <meta itemprop="name" content="一般社団法人あかり音">
+                    </div>
+                </div>
+
                 <!-- Top section with stars and moon -->
                 <img src="images/header-night-sky.webp" alt="" width="1200" height="400" class="background-section">
                 
@@ -90,35 +104,35 @@
                 
                 <div class="profile-photo-container">
                     <div class="profile-photo-placeholder">
-                        <img src="images/profile.webp" alt="國井千聖のプロフィール写真" width="400" height="406" class="profile-photo">
+                        <img src="images/profile.webp" alt="國井千聖のプロフィール写真" width="400" height="406" class="profile-photo" itemprop="image">
                     </div>
                 </div>
                 
                 <div class="intro-text">
-                    <h1>Chisato Kunii</h1>
+                    <h1 itemprop="alternateName">Chisato Kunii</h1>
                     <p>ナレーター國井千聖の公式SNSリンク集です。</p>
                     <p>よろしくお願い致します。</p>
                 </div>
                 <div class="link-container">
-                    <a href="https://chisato-kunii.com/" class="link-item" target="_blank" rel="noopener noreferrer">
+                    <a href="https://chisato-kunii.com/" class="link-item" itemprop="url" target="_blank" rel="noopener noreferrer">
                         <div class="icon-container">
                             <svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icon-globe"></use></svg>
                         </div>
                         Official Site
                     </a>
-                    <a href="https://uni-cast.jp/kuniichisato/" class="link-item" target="_blank" rel="noopener noreferrer">
+                    <a href="https://uni-cast.jp/kuniichisato/" class="link-item" itemprop="sameAs" target="_blank" rel="noopener noreferrer">
                         <div class="icon-container">
                             <svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icon-globe"></use></svg>
                         </div>
                         My Talent Agency
                     </a>
-                    <a href="https://x.com/cashmere_voice" class="link-item" target="_blank" rel="noopener noreferrer">
+                    <a href="https://x.com/cashmere_voice" class="link-item" itemprop="sameAs" target="_blank" rel="noopener noreferrer">
                         <div class="icon-container">
                             <svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icon-x"></use></svg>
                         </div>
                         Follow on X
                     </a>
-                    <a href="https://www.instagram.com/chisato.kunii" class="link-item" target="_blank" rel="noopener noreferrer">
+                    <a href="https://www.instagram.com/chisato.kunii" class="link-item" itemprop="sameAs" target="_blank" rel="noopener noreferrer">
                         <div class="icon-container">
                             <svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icon-instagram"></use></svg>
                         </div>
@@ -130,13 +144,13 @@
                         </div>
                         social activities
                     </a>
-                    <a href="https://note.com/9213_" class="link-item" target="_blank" rel="noopener noreferrer">
+                    <a href="https://note.com/9213_" class="link-item" itemprop="sameAs" target="_blank" rel="noopener noreferrer">
                         <div class="icon-container">
                             <svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icon-note"></use></svg>
                         </div>
                         note
                     </a>
-                    <a href="https://ja.wikipedia.org/wiki/%E5%9C%8B%E4%BA%95%E5%8D%83%E8%81%96" class="link-item" target="_blank" rel="noopener noreferrer">
+                    <a href="https://ja.wikipedia.org/wiki/%E5%9C%8B%E4%BA%95%E5%8D%83%E8%81%96" class="link-item" itemprop="sameAs" target="_blank" rel="noopener noreferrer">
                         <div class="icon-container">
                             <svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icon-globe"></use></svg>
                         </div>
