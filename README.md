@@ -24,6 +24,7 @@
 │   ├── ogp.jpg                 # SNS で共有されたときの画像(1200x630)
 │   ├── favicon.png             # ブラウザのタブのアイコン(48x48)
 │   └── apple-touch-icon.png    # スマホのホーム画面のアイコン(180x180)
+├── robots.txt            # AI の学習用クローラーへのお断り(検索や紹介のためのアクセスは止めない)
 ├── .github/workflows/
 │   └── link-check.yml    # リンク切れの定期チェック(毎週月曜)
 ├── .gitignore
