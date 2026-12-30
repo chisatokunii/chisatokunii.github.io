@@ -1,0 +1,24 @@
+# https://chisatokunii.github.io/
+#
+# 当サイトの写真、および國井千聖の声を、AI の学習や、画像・音声などの生成に無断で利用することはお断りします。
+# 検索や AI による、公開情報にもとづくご紹介は歓迎します。
+
+# AI の学習に使わないでほしい、という共通の意思表示(IETF で検討中の書き方)
+User-agent: __usage_ai-training
+Disallow: /
+
+# AI の学習などに使うデータを集めるクローラー
+# 検索や、利用者の質問に答えるためのクローラー(OAI-SearchBot、Claude-SearchBot など)は止めない
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: Amazonbot
+Disallow: /
+
+# Google の AI(Gemini など)
+# 「学習」と「回答するときの参照」を別々に指定できないため、Gemini での紹介を優先して許可する
+# (書かないと、上の共通の意思表示によって、参照も断ったものとして扱われる見込み)
+User-agent: Google-Extended
+Allow: /
